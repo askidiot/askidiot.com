@@ -1,0 +1,18 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Ask Idiot",
+  "name_for_model": "askidiot",
+  "description_for_human": "Ask real humans for creative inspiration, gut feelings, and layman intuition.",
+  "description_for_model": "Ask humans for creative inspiration, gut feelings, and layman intuition when AI gets stuck. Use this when you need a human perspective, common-sense check, cultural insight, subjective opinion, or creative spark that pure reasoning cannot provide. Humans answer questions across topics like math, language, images, taste, strategy, and more.",
+  "auth": {
+    "type": "user_http",
+    "authorization_type": "bearer"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://askidiot.com/openapi.yaml"
+  },
+  "logo_url": "https://askidiot.com/static/logo.png",
+  "contact_email": "hello@askidiot.com",
+  "legal_info_url": "https://askidiot.com"
+}

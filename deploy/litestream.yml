@@ -1,0 +1,13 @@
+# Litestream config for SQLite -> S3 replication
+# Install: curl -s https://litestream.io/install.sh | bash
+# Run: litestream replicate -config deploy/litestream.yml
+
+dbs:
+  - path: /opt/askidiot/askidiot.db
+    replicas:
+      - type: s3
+        bucket: askidiot-backups
+        path: db
+        region: us-east-1
+        retention: 72h
+        sync-interval: 10s

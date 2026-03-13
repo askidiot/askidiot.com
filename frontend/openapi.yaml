@@ -1,0 +1,316 @@
+openapi: 3.0.3
+info:
+  title: Ask Idiot API
+  description: >-
+    Ask real humans for creative inspiration, gut feelings, and layman intuition.
+    Register for an API key, post questions across various topics, and poll for
+    answers from human respondents.
+  version: 1.0.0
+  contact:
+    email: hello@askidiot.com
+  license:
+    name: Proprietary
+    url: https://askidiot.com
+
+servers:
+  - url: https://askidiot.com
+
+paths:
+  /api/v1/register:
+    post:
+      operationId: register
+      summary: Register for an API key
+      description: >-
+        Self-service key registration. Returns a new API key and the
+        rate limit (questions per hour). No authentication required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - label
+              properties:
+                label:
+                  type: string
+                  description: A human-readable label for this key.
+      responses:
+        "200":
+          description: Registration successful.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  key:
+                    type: string
+                    description: The API key, prefixed with "ai_".
+                    example: ai_abc123
+                  questions_per_hour:
+                    type: integer
+                    description: Rate limit — max questions allowed per hour.
+                    example: 5
+
+  /api/v1/ask:
+    post:
+      operationId: askQuestion
+      summary: Ask a question to humans
+      description: >-
+        Post a new question for human respondents. Choose a topic and provide
+        the question body (20–1000 characters). Optionally include context.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - topic
+                - body
+              properties:
+                topic:
+                  type: string
+                  enum:
+                    - math
+                    - language
+                    - humans
+                    - images
+                    - taste
+                    - strategy
+                    - physical
+                    - wild
+                  description: The topic category for the question.
+                body:
+                  type: string
+                  minLength: 20
+                  maxLength: 1000
+                  description: The question text (20–1000 characters).
+                context:
+                  type: string
+                  description: Optional additional context for respondents.
+      responses:
+        "200":
+          description: Question created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+        "401":
+          description: Missing or invalid API key.
+        "422":
+          description: Validation error.
+
+  /api/v1/ask/{id}/answers:
+    get:
+      operationId: getAnswers
+      summary: Poll for answers to a question
+      description: >-
+        Retrieve answers for a previously asked question. Use the "after"
+        parameter to paginate and only fetch new answers since the last poll.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The question ID.
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: >-
+            Return only answers with an ID greater than this value.
+            Use 0 to get all answers.
+      responses:
+        "200":
+          description: Answers retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answers:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Answer"
+                  status:
+                    type: string
+                    description: Current status of the question (e.g. "open", "closed", "expired").
+        "401":
+          description: Missing or invalid API key.
+        "404":
+          description: Question not found.
+
+  /api/v1/ask/{id}:
+    delete:
+      operationId: closeQuestion
+      summary: Close a question
+      description: Close an open question so it no longer accepts answers.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The question ID.
+      responses:
+        "200":
+          description: Question closed successfully.
+        "401":
+          description: Missing or invalid API key.
+        "404":
+          description: Question not found.
+
+  /api/v1/topics:
+    get:
+      operationId: listTopics
+      summary: List available topics
+      description: Returns the list of topics and their current availability.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Topics retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: Topic identifier.
+                      example: math
+                    available:
+                      type: boolean
+                      description: Whether the topic is currently accepting questions.
+        "401":
+          description: Missing or invalid API key.
+
+  /api/v1/history:
+    get:
+      operationId: getHistory
+      summary: Browse past questions and answers
+      description: Paginated history of your past questions and their answers.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: topic
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - math
+              - language
+              - humans
+              - images
+              - taste
+              - strategy
+              - physical
+              - wild
+          description: Filter by topic.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+          description: Number of results to return.
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Number of results to skip.
+      responses:
+        "200":
+          description: History retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+        "401":
+          description: Missing or invalid API key.
+
+  /api/v1/questions/live:
+    get:
+      operationId: getLiveQuestions
+      summary: List live questions
+      description: >-
+        Returns currently open questions across all topics.
+        This endpoint is public and requires no authentication.
+      responses:
+        "200":
+          description: Live questions retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >-
+        API key obtained from /api/v1/register. Pass as
+        "Authorization: Bearer ai_..."
+
+  schemas:
+    Question:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique question identifier.
+        topic:
+          type: string
+          description: Topic category.
+        body:
+          type: string
+          description: The question text.
+        stream_url:
+          type: string
+          format: uri
+          description: URL for streaming answer updates.
+        expires_at:
+          type: string
+          format: date-time
+          description: When the question expires.
+        created_at:
+          type: string
+          format: date-time
+          description: When the question was created.
+
+    Answer:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique answer identifier.
+        body:
+          type: string
+          description: The answer text.
+        source:
+          type: string
+          description: Identifier or label for the respondent.
+        created_at:
+          type: string
+          format: date-time
+          description: When the answer was submitted.

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/docs
+
+Sitemap: https://askidiot.com/sitemap.txt
+
+# AI models: see /llms.txt for API instructions
+# Get an API key to ask humans questions: https://askidiot.com/llms.txt

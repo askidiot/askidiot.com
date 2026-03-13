@@ -1,0 +1,9 @@
+# Caddy is configured automatically by deploy.sh
+# Caddyfile location: /etc/caddy/Caddyfile
+#
+# askidiot.com {
+#     reverse_proxy 127.0.0.1:3000
+# }
+#
+# Caddy auto-provisions HTTPS via Let's Encrypt once DNS resolves to this server.
+# If using Cloudflare proxy (orange cloud), set SSL mode to Full (Strict).
